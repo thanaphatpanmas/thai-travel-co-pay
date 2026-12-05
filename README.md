@@ -1,65 +1,28 @@
-# ✈️ Thai Travel Co Pay
+# Thai Travel Co-Pay
 
-[![Status: Development](https://img.shields.io/badge/Status-Development-yellow)]()
+A travel planning API with account registration, PIN-based sign-in, province lookups, and personal itineraries.
 
----
+**Project context:** Academic project. No longer in active development.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Technology | Icon                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------- |
-| Python     | ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)    |
-| FastAPI    | ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white) |
-| SQLite     | ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)    |
+Python, FastAPI, and SQLite.
 
-## ▶️ API Flow
+## Getting Started
 
-[ POST "/auth/register" ]
+Follow the [server guide](server/README.md) for Python 3.11, Poetry, and database initialization. Configure the server using [server/.env.example](server/.env.example), then start it from the `server` directory:
 
-↓
+```bash
+poetry run fastapi dev
+```
 
-[ POST "/auth/login" { (email/phone_number/citizen_id) + password} ]
+## Project Structure
 
-↓
+- [server/](server/) — API, database setup, and tests.
+- [server/app/routes/](server/app/routes/) — Authentication, user, province, and travel routes.
 
-[ ได้ refresh_token ]
+## API Workflow
 
-↓
-
-[ ถ้า login ครั้งแรก PATCH "/auth/pin/setup" (ส่ง refresh_token(header) + pin(body)) ]
-
-↓
-
-[ สำเร็จ → ได้ access_token ]
-
-↓
-
-[ ถ้า login ครั้งต่อๆไป หรือ access_token หมดอายุ POST "/auth/pin/access" (ส่ง refresh_token(header) + pin(body)) ]
-
-↓
-
-[ สำเร็จ → ได้ access_token ]
-
-↓
-
-[ ใส่ access_token(header) ในทุก API ต่อไปนี้ ]
-
-↓
-
-[ GET "/users/me" ]
-
-↓
-
-[ POST "/provinces" ]
-
-↓
-
-[ GET "/provinces"  { (optional: ?city_tier=SECONDARY) }]
-
-↓
-
-[ POST "/users/me/travel-plans" ]
-
-↓
-
-[ GET "/users/me/travel-plans" ]
+1. Register with `POST /api/auth/register`, then sign in with `POST /api/auth/login` using an email address, phone number, or citizen ID and a password.
+2. Use the refresh token with `PATCH /api/auth/pin/setup` on the first sign-in or `POST /api/auth/pin/access` on later sign-ins to get an access token.
+3. Use the access token to fetch `GET /api/users/me`, manage provinces under `/api/provinces/`, or create and list plans under `/api/users/me/travels/`.
